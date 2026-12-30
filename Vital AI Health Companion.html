@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitalAI — Health Companion & Daily Activity Tracker</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --accent: #0284c7;
+            --accent-dark: #0369a1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            opacity: 0.92;
+            font-size: 0.98rem;
+        }
+
+        .stats-bar {
+            max-width: 1180px;
+            margin: 0 auto 1.5rem;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 860px) {
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-box strong {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto 3rem;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 860px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            margin: 1.4rem 0 0.7rem;
+            font-size: 1.02rem;
+            color: var(--text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        input, select, textarea {
+            margin-top: 0.35rem;
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button {
+            padding: 0.75rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:active { transform: scale(0.99); }
+
+        .btn-primary {
+            background-color: var(--primary);
+            grid-column: span 2;
+        }
+
+        .btn-primary:hover { background-color: var(--primary-dark); }
+
+        .btn-accent { background-color: var(--accent); }
+        .btn-accent:hover { background-color: var(--accent-dark); }
+
+        .btn-clear {
+            background-color: #e2e8f0;
+            color: #475569;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            float: right;
+        }
+
+        .btn-clear:hover { background-color: #cbd5e1; }
+
+        .sql-console {
+            margin-top: 1rem;
+            background: #0f172a;
+            color: #38bdf8;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.82rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .sql-console small {
+            display: block;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            background: #f8fafc;
+        }
+
+        .badge {
+            background: #ccfbf1;
+            color: var(--primary);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .chip {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chip:hover { background: #bae6fd; }
+
+        .ai-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .disclaimer {
+            margin-top: 0.85rem;
+            padding: 0.7rem;
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            font-size: 0.82rem;
+            color: #854d0e;
+            border-radius: 4px;
+        }
+
+        .chat-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.9rem;
+            margin-bottom: 0.75rem;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .question {
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+            font-size: 0.93rem;
+        }
+
+        .answer {
+            font-size: 0.93rem;
+            color: var(--text);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>VitalAI Health Companion</h1>
+        <p>Daily Health Activity Tracker &amp; AI Wellness Information Assistant</p>
+    </header>
+
+    <!-- Top Summary Bar -->
+    <section class="stats-bar">
+        <div class="stat-box">
+            <span>Latest Water</span>
+            <strong id="stat-water">7 Glasses</strong>
+        </div>
+        <div class="stat-box">
+            <span>Latest Steps</span>
+            <strong id="stat-steps">8,200</strong>
+        </div>
+        <div class="stat-box">
+            <span>Latest Sleep</span>
+            <strong id="stat-sleep">7.5 hrs</strong>
+        </div>
+        <div class="stat-box">
+            <span>Current Mood</span>
+            <strong id="stat-mood">Energized</strong>
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- LEFT COLUMN: DAILY ACTIVITY MANAGER -->
+        <section class="card">
+            <h2>Daily Activity Logger</h2>
+            <form id="activity-form" class="form-grid">
+                <label>
+                    Water Intake (Glasses)
+                    <input type="number" id="water" min="0" max="30" value="8" required>
+                </label>
+
+                <label>
+                    Steps Walked
+                    <input type="number" id="steps" min="0" max="100000" value="7500" required>
+                </label>
+
+                <label>
+                    Sleep Duration (Hours)
+                    <input type="number" id="sleep" step="0.5" min="0" max="24" value="7.5" required>
+                </label>
+
+                <label>
+                    Current Mood
+                    <select id="mood">
+                        <option value="Energized">Energized</option>
+                        <option value="Calm" selected>Calm</option>
+                        <option value="Tired">Tired</option>
+                        <option value="Stressed">Stressed</option>
+                    </select>
+                </label>
+
+                <button type="submit" class="btn-primary">Save Daily Log</button>
+            </form>
+
+            <!-- Live SQL Query Monitor -->
+            <div class="sql-console">
+                <small>Executed SQL Query:</small>
+                <code id="sql-output">SELECT * FROM health_logs ORDER BY id DESC LIMIT 7;</code>
+            </div>
+
+            <h3>
+                Recent Activity Logs
+                <button type="button" class="btn-clear" onclick="resetLogs()">Reset Sample Data</button>
+            </h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Water</th>
+                        <th>Steps</th>
+                        <th>Sleep</th>
+                        <th>Mood</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-table-body"></tbody>
+            </table>
+        </section>
+
+        <!-- RIGHT COLUMN: AI HEALTH INFORMATION ASSISTANT -->
+        <section class="card">
+            <h2>AI Health Info Assistant</h2>
+
+            <div class="quick-prompts">
+                <button type="button" class="chip" onclick="askPreset('Analyze my logged habits')">Analyze my logged habits</button>
+                <button type="button" class="chip" onclick="askPreset('How can I improve my sleep quality?')">Sleep tips</button>
+                <button type="button" class="chip" onclick="askPreset('What causes mild headaches and how does water help?')">Headache &amp; hydration</button>
+                <button type="button" class="chip" onclick="askPreset('How many steps should I walk daily?')">Daily step goal</button>
+                <button type="button" class="chip" onclick="askPreset('What is a balanced daily diet?')">Nutrition basics</button>
+            </div>
+
+            <form id="ai-form" class="ai-form">
+                <textarea id="ai-query" rows="3" placeholder="Ask about nutrition, hydration, sleep hygiene, stress, or mild symptoms..." required></textarea>
+                <button type="submit" class="btn-accent">Ask Health AI</button>
+            </form>
+
+            <div class="disclaimer">
+                <strong>Medical Disclaimer:</strong> This AI assistant provides general wellness and educational information only. Always consult a licensed doctor for medical diagnosis or emergencies.
+            </div>
+
+            <h3>Recent AI Consultations</h3>
+            <div id="chat-history"></div>
+        </section>
+    </main>
+
+    <script>
+        // Default initial records
+        const DEFAULT_LOGS = [
+            { log_date: getTodayDate(), water_glasses: 7, steps: 8200, sleep_hours: 7.5, mood: "Energized" },
+            { log_date: "2026-12-01", water_glasses: 6, steps: 6400, sleep_hours: 6.5, mood: "Calm" }
+        ];
+
+        const DEFAULT_CHATS = [
+            {
+                user_query: "How much water should I drink daily?",
+                ai_response: "Most adults benefit from about 8 glasses (2 liters) of water daily, though needs increase with exercise and warm weather. Steady hydration supports energy, digestion, and concentration. Note: Consult a doctor if you have kidney or heart conditions requiring fluid limits."
+            }
+        ];
+
+        let healthLogs = JSON.parse(localStorage.getItem("vital_health_logs")) || [...DEFAULT_LOGS];
+        let aiChats = JSON.parse(localStorage.getItem("vital_ai_chats")) || [...DEFAULT_CHATS];
+
+        function getTodayDate() {
+            return new Date().toISOString().split("T")[0];
+        }
+
+        function saveData() {
+            localStorage.setItem("vital_health_logs", JSON.stringify(healthLogs));
+            localStorage.setItem("vital_ai_chats", JSON.stringify(aiChats));
+        }
+
+        function renderLogs() {
+            const tbody = document.getElementById("logs-table-body");
+            tbody.innerHTML = "";
+
+            healthLogs.slice(0, 7).forEach(log => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${log.log_date}</td>
+                    <td>${log.water_glasses} glasses</td>
+                    <td>${Number(log.steps).toLocaleString()}</td>
+                    <td>${log.sleep_hours} hrs</td>
+                    <td><span class="badge">${log.mood}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if (healthLogs.length > 0) {
+                const latest = healthLogs[0];
+                document.getElementById("stat-water").textContent = `${latest.water_glasses} Glasses`;
+                document.getElementById("stat-steps").textContent = Number(latest.steps).toLocaleString();
+                document.getElementById("stat-sleep").textContent = `${latest.sleep_hours} hrs`;
+                document.getElementById("stat-mood").textContent = latest.mood;
+            }
+        }
+
+        function renderChats() {
+            const container = document.getElementById("chat-history");
+            container.innerHTML = "";
+
+            aiChats.slice(0, 6).forEach(chat => {
+                const div = document.createElement("div");
+                div.className = "chat-item";
+                div.innerHTML = `
+                    <p class="question"><strong>You:</strong> ${escapeHTML(chat.user_query)}</p>
+                    <p class="answer"><strong>VitalAI:</strong> ${escapeHTML(chat.ai_response)}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Intelligent Health Response Generator
+        function generateHealthResponse(query) {
+            const q = query.toLowerCase();
+            const latest = healthLogs[0];
+
+            if (q.includes("analyze") || q.includes("my log") || q.includes("habit") || q.includes("progress")) {
+                if (!latest) {
+                    return "Please log your daily water, steps, and sleep on the left first so I can analyze your habits!";
+                }
+                let suggestions = [];
+                if (latest.water_glasses < 8) {
+                    suggestions.push(`increase water intake from ${latest.water_glasses} to 8 glasses`);
+                }
+                if (latest.steps < 7500) {
+                    suggestions.push(`add a brisk 15-minute walk to raise your ${latest.steps} steps toward 8,000+`);
+                }
+                if (latest.sleep_hours < 7) {
+                    suggestions.push(`aim for 7–8 hours of sleep (you logged ${latest.sleep_hours} hrs)`);
+                }
+                const adviceText = suggestions.length > 0
+                    ? `To optimize your day, try to ${suggestions.join(", and ")}.`
+                    : "You are hitting healthy benchmarks across hydration, steps, and sleep—great consistency!";
+
+                return `Based on your latest log (${latest.water_glasses} glasses water, ${Number(latest.steps).toLocaleString()} steps, ${latest.sleep_hours} hrs sleep, mood: ${latest.mood}): ${adviceText} Note: Always consult a healthcare professional for personalized medical advice.`;
+            }
+
+            if (q.includes("sleep") || q.includes("tired") || q.includes("insomnia") || q.includes("fatigue")) {
+                return "Adults generally need 7–9 hours of quality sleep per night. Keep a consistent wake-up schedule, avoid caffeine after 2 PM, keep your bedroom cool, and avoid screens 60 minutes before bed. Note: Speak with a healthcare provider if fatigue persists.";
+            }
+
+            if (q.includes("headache") || q.includes("water") || q.includes("hydrat")) {
+                return "Mild headaches and low energy are commonly linked to dehydration or eye strain. Drink 1–2 glasses of water slowly, rest in a softly lit space, and take regular breaks from screens. Note: Consult a doctor if headaches are severe, sudden, or persistent.";
+            }
+
+            if (q.includes("step") || q.includes("walk") || q.includes("exercise") || q.includes("fitness")) {
+                return "Walking 7,500 to 10,000 steps per day improves cardiovascular endurance, regulates blood sugar, and boosts mood. Splitting walks into two 15-minute sessions after meals makes the goal easy to reach. Note: Consult a doctor before beginning intense workouts.";
+            }
+
+            if (q.includes("diet") || q.includes("nutrition") || q.includes("food") || q.includes("eat")) {
+                return "A balanced plate generally includes half vegetables and fruits, one-quarter lean protein (beans, fish, poultry, tofu), and one-quarter whole grains, paired with healthy fats like nuts or olive oil. Note: Consult a registered dietitian for specific medical nutrition plans.";
+            }
+
+            if (q.includes("stress") || q.includes("anxi") || q.includes("relax")) {
+                return "Short breathing exercises (such as inhaling for 4 seconds, holding for 4, and exhaling for 6), light physical movement, and limiting late-night news or screen time help lower daily stress hormones. Note: Reach out to a healthcare or mental health professional if stress feels overwhelming.";
+            }
+
+            return "Focusing on four daily pillars—8 glasses of water, 7,500+ steps, balanced whole foods, and 7–8 hours of sleep—supports strong preventive wellness. Try clicking 'Analyze my logged habits' above for feedback on your tracked metrics. Note: Always consult a licensed physician for medical diagnosis.";
+        }
+
+        // Handle Daily Activity Form Submission
+        document.getElementById("activity-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const water = parseInt(document.getElementById("water").value, 10);
+            const steps = parseInt(document.getElementById("steps").value, 10);
+            const sleep = parseFloat(document.getElementById("sleep").value);
+            const mood = document.getElementById("mood").value;
+            const date = getTodayDate();
+
+            healthLogs.unshift({
+                log_date: date,
+                water_glasses: water,
+                steps: steps,
+                sleep_hours: sleep,
+                mood: mood
+            });
+
+            document.getElementById("sql-output").textContent =
+                `INSERT INTO health_logs (log_date, water_glasses, steps, sleep_hours, mood) VALUES ('${date}', ${water}, ${steps}, ${sleep}, '${mood}');`;
+
+            saveData();
+            renderLogs();
+        });
+
+        // Handle AI Question Form Submission
+        document.getElementById("ai-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const queryInput = document.getElementById("ai-query");
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            const reply = generateHealthResponse(query);
+            aiChats.unshift({ user_query: query, ai_response: reply });
+
+            saveData();
+            renderChats();
+            queryInput.value = "";
+        });
+
+        function askPreset(promptText) {
+            document.getElementById("ai-query").value = promptText;
+            document.getElementById("ai-form").dispatchEvent(new Event("submit"));
+        }
+
+        function resetLogs() {
+            healthLogs = [...DEFAULT_LOGS];
+            aiChats = [...DEFAULT_CHATS];
+            saveData();
+            renderLogs();
+            renderChats();
+            document.getElementById("sql-output").textContent = "DELETE FROM health_logs; -- Reset to default records";
+        }
+
+        // Initialize UI on page load
+        renderLogs();
+        renderChats();
+    </script>
+</body>
+</html>
